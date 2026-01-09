@@ -1,0 +1,69 @@
+import flet as ft 
+
+def main(page: ft.Page):
+    page.title = "Мое первое приложение!"
+    page.theme_mode = ft.ThemeMode.LIGHT
+
+    greeting_history = []
+    favorite_names = []
+
+    greeting_text = ft.Text('История приветствий:') 
+    favorites_text = ft.Text('Любимые имена:')
+
+    text_hello = ft.Text(value='Hello world')
+
+    # Кнопка отправки
+    def on_button_click(_):
+        name = name_input.value.strip()
+        if name:
+            text_hello.color = None
+            text_hello.value = f"Hello {name}"
+            name_input.value = None
+
+            # обновляем историю
+            greeting_history.append(name)
+            greeting_text.value = 'История приветствий: \n' + "\n".join(greeting_history)
+        else:
+            text_hello.value = 'Введите корректное имя'
+            text_hello.color = ft.Colors.RED
+
+        page.update()
+
+    elevated_button = ft.ElevatedButton('SEND', icon=ft.Icons.SEND, on_click=on_button_click)
+
+    # Кнопка очистки истории
+    def clear_history(_):
+        greeting_history.clear()
+        greeting_text.value = 'История приветствий:'
+        page.update()
+
+    clear_button = ft.IconButton(icon=ft.Icons.DELETE, on_click=clear_history)
+
+    # Кнопка добавления в избранное
+    def add_to_favorites(_):
+        if greeting_history:
+            last_name = greeting_history[-1]
+            if last_name not in favorite_names:
+                favorite_names.append(last_name)
+                favorites_text.value = 'Любимые имена: \n' + "\n".join(favorite_names)
+        page.update()
+
+    add_favorite_button = ft.ElevatedButton('Добавить в избранное', on_click=add_to_favorites)
+
+    name_input = ft.TextField(label='Введите имя', on_submit=on_button_click, expand=True)
+
+    # Компоновка кнопок
+    main_object = ft.Row([name_input, elevated_button, clear_button, add_favorite_button])
+
+    # Текст приветствия
+    text_row = ft.Row([text_hello], alignment=ft.MainAxisAlignment.CENTER)
+
+    page.add(
+        text_row,
+        main_object,
+        greeting_text,
+        favorites_text
+    )
+
+
+ft.app(target=main)
